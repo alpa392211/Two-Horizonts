@@ -27,7 +27,7 @@ async function run() {
 
   const jsCode = result.outputFiles[0].text;
   const cssCode = readFileSync(resolve(root, 'src/style.css'), 'utf8');
-  let html = readFileSync(resolve(root, 'index.html'), 'utf8');
+  let html = readFileSync(resolve(root, 'dev.html'), 'utf8');
 
   // Inject CSS inline inside <head>
   html = html.replace('</head>', `  <style>\n${cssCode}\n  </style>\n  </head>`);
@@ -38,6 +38,9 @@ async function run() {
     () => `<script>\n${jsCode.replace(/<\/script/gi, '<\\/script')}\n    </script>`
   );
 
+  const rootIndexPath = resolve(root, 'index.html');
+  writeFileSync(rootIndexPath, html, 'utf8');
+
   const standalonePath = resolve(root, 'TwoHorizons-Singularity.html');
   writeFileSync(standalonePath, html, 'utf8');
 
@@ -47,6 +50,7 @@ async function run() {
 
   const sizeMB = (Buffer.byteLength(html, 'utf8') / (1024 * 1024)).toFixed(2);
   console.log(`Built standalone executable HTML: ${standalonePath} (${sizeMB} MB)`);
+  console.log(`Updated: ${rootIndexPath}`);
   console.log(`Updated: ${distIndexPath}`);
 }
 

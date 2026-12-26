@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Two Horizons — Singularity Edition</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23050507'/%3E%3Cellipse cx='16' cy='16' rx='13' ry='4.2' fill='none' stroke='%23ffb862' stroke-width='1.8' opacity='0.88'/%3E%3Ccircle cx='16' cy='16' r='6.2' fill='%23000' stroke='%23ffe3b4' stroke-width='1.5'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="./assets/dev-DiHtetTH.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/dev-k1AE_i2n.css">
+  </head>
+  <body>
+    <canvas id="viewport"></canvas>
+
+    <!-- Optical Astronaut Helmet Visor Overlay (active only in Viola -> ASTRONAUT) -->
+    <div id="helmet-visor" class="helmet-visor" aria-hidden="true">
+      <div class="visor-frame"></div>
+      <div id="visor-reflection" class="visor-reflection"></div>
+      <div class="visor-condensation"></div>
+    </div>
+
+    <div id="hud-overlay" class="hud-overlay">
+      <!-- Viewfinder Corner Brackets -->
+      <div class="corner-bracket tl" aria-hidden="true"></div>
+      <div class="corner-bracket tr" aria-hidden="true"></div>
+      <div class="corner-bracket bl" aria-hidden="true"></div>
+      <div class="corner-bracket br" aria-hidden="true"></div>
+
+      <!-- Top-Left Title Block -->
+      <header class="title-block">
+        <div class="kicker">TWO HORIZONS</div>
+        <div id="scene-copy" class="scene-copy">
+          <h1 id="scene-title" class="scene-title">Aurum</h1>
+          <p id="scene-subtitle" class="scene-subtitle">
+            The last farm before the event horizon
+          </p>
+        </div>
+      </header>
+
+      <!-- Top-Right Controls -->
+      <nav class="controls-bar" aria-label="Viewport controls">
+        <button
+          id="btn-perf"
+          class="hud-pill-btn"
+          type="button"
+          title="GPU Quality Mode (G): MAX / ULTRA / PERF"
+          aria-label="Cycle GPU quality mode"
+        >
+          MAX
+        </button>
+
+        <button
+          id="btn-audio"
+          class="hud-btn"
+          type="button"
+          title="Toggle Wind Sound (M)"
+          aria-label="Toggle wind sound"
+          aria-pressed="false"
+        >
+          <svg class="icon-audio-on" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.25">
+            <path d="M2.5 8.2C4.8 8.2 6.2 6.8 6.2 5.4C6.2 4.3 5.3 3.6 4.4 3.6" />
+            <path d="M2.5 11.2H11.5C13.2 11.2 14.3 12.1 14.3 13.3C14.3 14.2 13.6 14.9 12.6 14.9" />
+            <path d="M8.5 8.2H13.8C15.1 8.2 16 7.4 16 6.2C16 5.2 15.2 4.5 14.2 4.5" />
+          </svg>
+          <svg class="icon-audio-off" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.25">
+            <path d="M2.5 10.5H11.2C12.8 10.5 13.8 11.4 13.8 12.5" opacity="0.45" />
+            <line x1="3.2" y1="3.2" x2="14.8" y2="14.8" />
+          </svg>
+        </button>
+
+        <button
+          id="btn-reset"
+          class="hud-btn"
+          type="button"
+          title="Reset camera (R)"
+          aria-label="Reset camera"
+        >
+          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.2">
+            <circle cx="9" cy="9" r="6.2" />
+            <circle cx="9" cy="9" r="1.5" fill="currentColor" stroke="none" />
+          </svg>
+        </button>
+
+        <button
+          id="btn-pause"
+          class="hud-btn"
+          type="button"
+          title="Pause / Resume (Space)"
+          aria-label="Pause or resume animation"
+          aria-pressed="false"
+        >
+          <svg class="icon-pause" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35">
+            <line x1="6.8" y1="4.5" x2="6.8" y2="13.5" />
+            <line x1="11.2" y1="4.5" x2="11.2" y2="13.5" />
+          </svg>
+          <svg class="icon-play" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
+            <path d="M6.2 4.4L13.4 9L6.2 13.6V4.4Z" />
+          </svg>
+        </button>
+
+        <button
+          id="btn-fullscreen"
+          class="hud-btn"
+          type="button"
+          title="Toggle fullscreen (F)"
+          aria-label="Toggle fullscreen"
+          aria-pressed="false"
+        >
+          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.25">
+            <path d="M3.5 6.8V3.5H6.8" />
+            <path d="M11.2 3.5H14.5V6.8" />
+            <path d="M14.5 11.2V14.5H11.2" />
+            <path d="M6.8 14.5H3.5V11.2" />
+          </svg>
+        </button>
+
+        <button
+          id="btn-hud"
+          class="hud-btn hud-toggle-btn"
+          type="button"
+          title="Toggle HUD (H)"
+          aria-label="Hide or show HUD"
+          aria-pressed="false"
+        >
+          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M2.2 9C3.9 5.9 6.3 4.4 9 4.4C11.7 4.4 14.1 5.9 15.8 9C14.1 12.1 11.7 13.6 9 13.6C6.3 13.6 3.9 12.1 2.2 9Z" />
+            <circle cx="9" cy="9" r="2.2" />
+          </svg>
+        </button>
+      </nav>
+
+      <!-- Bottom-Left Telemetry -->
+      <aside class="telemetry-block" aria-label="Telemetry">
+        <div class="telemetry-row">
+          <span class="tele-item">
+            <span class="tele-label">ALT</span>
+            <span id="tele-alt" class="tele-value">2.09 M</span>
+          </span>
+          <span class="tele-item">
+            <span class="tele-label">HORIZON</span>
+            <span id="tele-horizon" class="tele-value">17.8</span><span class="tele-unit">R<sub>s</sub></span>
+          </span>
+        </div>
+        <div class="telemetry-row">
+          <span class="tele-item">
+            <span class="tele-label">T</span>
+            <span id="tele-time" class="tele-value">00:00:00</span>
+          </span>
+          <span class="tele-item tele-perf">
+            <span id="tele-fps">60 FPS · 100% · 8T</span>
+          </span>
+        </div>
+      </aside>
+
+      <!-- Bottom-Center Perspective & Scene Switcher -->
+      <div class="bottom-dock">
+        <div id="control-hint" class="control-hint" aria-live="polite"></div>
+
+        <button
+          id="btn-truck-seat"
+          class="truck-action-pill"
+          type="button"
+          aria-label="Exit or enter pickup truck"
+          hidden
+        >
+          <span id="truck-action-label">EXIT TRUCK</span>
+          <span class="truck-action-key" aria-hidden="true">E</span>
+        </button>
+
+        <nav class="perspective-switcher" aria-label="Camera perspective">
+          <button id="persp-orbit" class="persp-btn is-active" type="button" data-persp="orbit">ORBIT</button>
+          <span id="persp-fp-dot" class="persp-dot" aria-hidden="true">·</span>
+          <button id="persp-fp" class="persp-btn" type="button" data-persp="firstperson">TRUCK CAB</button>
+          <span id="persp-ship-dot" class="persp-dot" aria-hidden="true">·</span>
+          <button id="persp-ship" class="persp-btn" type="button" data-persp="spaceship">SPACESHIP</button>
+        </nav>
+
+        <nav class="scene-switcher" aria-label="Scene selector">
+          <button
+            id="switch-aurum"
+            class="scene-tab is-active"
+            type="button"
+            data-scene="aurum"
+            aria-current="page"
+          >
+            <span class="tab-numeral">I</span>
+            <span class="tab-name">Aurum</span>
+            <span class="tab-underline" aria-hidden="true"></span>
+          </button>
+
+          <span class="switcher-divider" aria-hidden="true"></span>
+
+          <button
+            id="switch-viola"
+            class="scene-tab"
+            type="button"
+            data-scene="viola"
+          >
+            <span class="tab-numeral">II</span>
+            <span class="tab-name">Viola</span>
+            <span class="tab-underline" aria-hidden="true"></span>
+          </button>
+
+          <span class="switcher-divider" aria-hidden="true"></span>
+
+          <button
+            id="switch-abyssus"
+            class="scene-tab"
+            type="button"
+            data-scene="abyssus"
+          >
+            <span class="tab-numeral">III</span>
+            <span class="tab-name">Abyssus</span>
+            <span class="tab-underline" aria-hidden="true"></span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Right-Edge Vertical Focal-Length Ruler -->
+      <div
+        id="focal-rail"
+        class="focal-rail"
+        role="slider"
+        tabindex="0"
+        aria-label="Focal length"
+        aria-valuemin="23"
+        aria-valuemax="108"
+        aria-valuenow="49"
+      >
+        <div class="rail-track"></div>
+        <div id="rail-ticks" class="rail-ticks"></div>
+        <div id="rail-reticle" class="rail-reticle">
+          <span id="rail-readout" class="rail-readout">49 mm</span>
+          <span class="rail-ring" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <!-- Minimalist Touch Movement D-Pad (shown on touch / <= 1024px in walking & spaceship modes) -->
+      <div id="touch-dpad" class="touch-dpad" role="group" aria-label="Movement controls" hidden>
+        <button
+          class="dpad-btn dpad-up"
+          type="button"
+          data-key="KeyW"
+          aria-label="Move forward"
+        >
+          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 11.2L9 7.2L13 11.2" />
+          </svg>
+        </button>
+        <button
+          class="dpad-btn dpad-left"
+          type="button"
+          data-key="KeyA"
+          aria-label="Move left"
+        >
+          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11.2 5L7.2 9L11.2 13" />
+          </svg>
+        </button>
+        <div class="dpad-center" aria-hidden="true"></div>
+        <button
+          class="dpad-btn dpad-right"
+          type="button"
+          data-key="KeyD"
+          aria-label="Move right"
+        >
+          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6.8 5L10.8 9L6.8 13" />
+          </svg>
+        </button>
+        <button
+          class="dpad-btn dpad-down"
+          type="button"
+          data-key="KeyS"
+          aria-label="Move backward"
+        >
+          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 6.8L9 10.8L13 6.8" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+  </body>
+</html>
